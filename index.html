@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DevOps App</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            text-align: center;
+        }
+
+        .box {
+            background: white;
+            padding: 20px;
+            width: 320px;
+            margin: 20px auto;
+            border-radius: 10px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            width: 90%;
+        }
+
+        button {
+            padding: 10px;
+            background: #4facfe;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        #msg {
+            font-weight: bold;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🚀 DevOps App</h1>
+
+<div class="box">
+    <h3>Add User</h3>
+    <input type="text" id="name" placeholder="Name"><br>
+    <input type="email" id="email" placeholder="Email"><br>
+    <button onclick="addUser()">Add</button>
+    <p id="msg"></p>
+</div>
+
+<div class="box">
+    <h3>Users</h3>
+    <button onclick="getUsers()">Load Users</button>
+    <ul id="list"></ul>
+</div>
+
+<script>
+async function addUser() {
+    const name = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+    const msg = document.getElementById('msg');
+
+    const res = await fetch('/api/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+        msg.style.color = "green";
+        msg.innerText = data.message;
+    } else {
+        msg.style.color = "red";
+        msg.innerText = data.message;
+    }
+}
+
+async function getUsers() {
+    const list = document.getElementById('list');
+    const msg = document.getElementById('msg');
+
+    const res = await fetch('/api/users');
+    const data = await res.json();
+
+    list.innerHTML = '';
+
+    if (data.success) {
+        msg.style.color = "blue";
+        msg.innerText = "Users Loaded Successfully";
+
+        data.data.forEach(user => {
+            const li = document.createElement('li');
+            li.innerText = user.name + " - " + user.email;
+            list.appendChild(li);
+        });
+    } else {
+        msg.style.color = "red";
+        msg.innerText = "Failed to load users";
+    }
+}
+</script>
+
+</body>
+</html>
